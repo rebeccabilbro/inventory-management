@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs for the same ref when a new commit is pushed.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          # Matches requires-python in server/pyproject.toml
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: uv sync
+
+      # The pytest config (tests/pytest.ini) is rooted in tests/, while the
+      # project env and dev deps live in server/, so run from tests/ against
+      # the server project — mirrors the local `uv run --project ../server pytest`.
+      - name: Run backend API tests
+        working-directory: tests
+        run: uv run --project ../server pytest
+
+  frontend-build:
+    name: Frontend build (Vite)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # package-lock.json is gitignored (see root CLAUDE.md) so `npm ci` can't
+      # run; `npm install` honors client/.npmrc, which pins the public registry.
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm install
+
+      - name: Build frontend
+        working-directory: client
+        run: npm run build
