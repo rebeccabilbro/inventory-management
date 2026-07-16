@@ -6,6 +6,9 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    reports: 'Reports',
+    sectionOperations: 'Operations',
+    sectionAnalytics: 'Analytics',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },

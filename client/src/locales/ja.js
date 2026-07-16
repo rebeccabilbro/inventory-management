@@ -6,6 +6,9 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
+    sectionOperations: '運用',
+    sectionAnalytics: '分析',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
